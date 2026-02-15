@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Учебные заведения — EduOrbit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">◇</span>
+        <span class="logo-text">EduOrbit</span>
+      </a>
+      <nav class="nav">
+        <a href="index.html" data-i18n="navHome">Главная</a>
+        <a href="opportunities.html" data-i18n="navOpportunities">Олимпиады</a>
+        <a href="institutions.html" class="active" data-i18n="navInstitutions">Учебные заведения</a>
+        <a href="profile.html?id=1" data-i18n="navProfile">Профиль</a>
+        <div class="lang-switcher">
+          <button type="button" class="lang-btn" data-lang="ru" aria-label="Русский">RU</button>
+          <span class="lang-sep">|</span>
+          <button type="button" class="lang-btn" data-lang="en" aria-label="English">EN</button>
+        </div>
+      </nav>
+      <button class="burger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1 data-i18n="institutionsTitle">Учебные заведения</h1>
+        <p class="section-lead" data-i18n="institutionsLead">Колледжи и университеты Казахстана</p>
+      </div>
+    </section>
+    <section class="section section-dark">
+      <div class="container">
+        <div class="search-wrap">
+          <input type="text" id="institutionSearch" placeholder="Поиск по названию или городу..." aria-label="Поиск" />
+        </div>
+        <div class="institutions-list" id="institutionsContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a href="index.html" class="logo">
+          <span class="logo-icon">◇</span>
+          <span class="logo-text">EduOrbit</span>
+        </a>
+        <p class="footer-tagline" data-i18n="footerTagline">Цифровой образовательный паспорт и навигатор</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data/translations.js"></script>
+  <script src="data/institutions.js"></script>
+  <script src="data/chat-knowledge.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/chat.js"></script>
+  <script>
+    function renderInstitutions(lang) {
+      var container = document.getElementById('institutionsContainer');
+      var searchInput = document.getElementById('institutionSearch');
+      if (!container || typeof EduOrbitInstitutions === 'undefined') return;
+      var query = (searchInput && searchInput.value) ? searchInput.value.toLowerCase() : '';
+      var list = EduOrbitInstitutions.filter(function(inst) {
+        if (!query) return true;
+        var name = (lang === 'en' && inst.nameEn) ? inst.nameEn.toLowerCase() : inst.name.toLowerCase();
+        var city = (inst.city || '').toLowerCase();
+        return name.indexOf(query) !== -1 || city.indexOf(query) !== -1;
+      });
+      container.innerHTML = list.map(function(inst) {
+        var name = (lang === 'en' && inst.nameEn) ? inst.nameEn : inst.name;
+        var typeLabel = inst.type === 'college' ? (lang === 'en' ? 'College' : 'Колледж') : (lang === 'en' ? 'University' : 'Университет');
+        var programs = (inst.programs || []).slice(0, 5).join(', ');
+        if ((inst.programs || []).length > 5) programs += '...';
+        var minEnt = inst.minEnt ? ((lang === 'en' ? 'Min ENT ' : 'Мин. ЕНТ ') + inst.minEnt) : '';
+        return '<article class="institution-card">' +
+          '<div class="institution-body">' +
+            '<h3>' + name + '</h3>' +
+            '<p class="institution-meta">' + inst.city + ' · ' + typeLabel + (minEnt ? ' · ' + minEnt : '') + '</p>' +
+            '<p class="institution-programs">' + programs + '</p>' +
+            (inst.site ? '<p class="institution-site"><a href="https://' + inst.site + '" target="_blank" rel="noopener">' + inst.site + '</a></p>' : '') +
+          '</div>' +
+          '</article>';
+      }).join('');
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      renderInstitutions(window.EduOrbitLang ? window.EduOrbitLang.get() : 'ru');
+      var searchInput = document.getElementById('institutionSearch');
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          renderInstitutions(window.EduOrbitLang ? window.EduOrbitLang.get() : 'ru');
+        });
+      }
+    });
+    document.querySelector('.burger').addEventListener('click', function() {
+      document.querySelector('.nav').classList.toggle('nav-open');
+      this.classList.toggle('burger-open');
+    });
+    document.querySelectorAll('.nav a').forEach(function(a) {
+      a.addEventListener('click', function() {
+        document.querySelector('.nav').classList.remove('nav-open');
+        document.querySelector('.burger').classList.remove('burger-open');
+      });
+    });
+  </script>
+</body>
+</html>

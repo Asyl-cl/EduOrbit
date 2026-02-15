@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Олимпиады и возможности — EduOrbit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">◇</span>
+        <span class="logo-text">EduOrbit</span>
+      </a>
+      <nav class="nav">
+        <a href="index.html" data-i18n="navHome">Главная</a>
+        <a href="opportunities.html" class="active" data-i18n="navOpportunities">Олимпиады</a>
+        <a href="institutions.html" data-i18n="navInstitutions">Учебные заведения</a>
+        <a href="profile.html?id=1" data-i18n="navProfile">Профиль</a>
+        <div class="lang-switcher">
+          <button type="button" class="lang-btn" data-lang="ru" aria-label="Русский">RU</button>
+          <span class="lang-sep">|</span>
+          <button type="button" class="lang-btn" data-lang="en" aria-label="English">EN</button>
+        </div>
+      </nav>
+      <button class="burger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1 data-i18n="opportunitiesTitle">Олимпиады, хакатоны и проекты</h1>
+        <p class="section-lead" data-i18n="opportunitiesLead">Участвуйте в мероприятиях и добавляйте достижения в профиль</p>
+      </div>
+    </section>
+    <section class="section section-dark">
+      <div class="container">
+        <div class="filters" id="eventFilters">
+          <button type="button" class="filter-btn active" data-filter="all" data-i18n="filterAll">Все</button>
+          <button type="button" class="filter-btn" data-filter="olympiad" data-i18n="filterOlympiad">Олимпиады</button>
+          <button type="button" class="filter-btn" data-filter="hackathon" data-i18n="filterHackathon">Хакатоны</button>
+          <button type="button" class="filter-btn" data-filter="project" data-i18n="filterProject">Проекты и конкурсы</button>
+        </div>
+        <div class="events-list" id="eventsContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a href="index.html" class="logo">
+          <span class="logo-icon">◇</span>
+          <span class="logo-text">EduOrbit</span>
+        </a>
+        <p class="footer-tagline" data-i18n="footerTagline">Цифровой образовательный паспорт и навигатор</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data/translations.js"></script>
+  <script src="data/events.js"></script>
+  <script src="data/chat-knowledge.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/chat.js"></script>
+  <script>
+    var currentFilter = 'all';
+    function typeLabel(type, lang) {
+      if (type === 'olympiad') return lang === 'en' ? 'Olympiad' : 'Олимпиада';
+      if (type === 'hackathon') return 'Hackathon';
+      return lang === 'en' ? 'Project / Contest' : 'Проект / конкурс';
+    }
+    function formatDate(str) {
+      if (!str) return '—';
+      var d = new Date(str);
+      return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    function renderEvents(lang) {
+      var container = document.getElementById('eventsContainer');
+      if (!container || typeof EduOrbitEvents === 'undefined') return;
+      var t = window.EduOrbitLang && window.EduOrbitLang.t ? window.EduOrbitLang.t.bind(window.EduOrbitLang) : function(k) { return (EduOrbitTranslations && EduOrbitTranslations.ru && EduOrbitTranslations.ru[k]) || k; };
+      var participateText = t('participate');
+      var deadlineText = t('deadline');
+      var list = EduOrbitEvents.filter(function(e) {
+        return currentFilter === 'all' || e.type === currentFilter;
+      });
+      container.innerHTML = list.map(function(e) {
+        var name = (lang === 'en' && e.nameEn) ? e.nameEn : e.name;
+        var desc = (lang === 'en' && e.descEn) ? e.descEn : e.desc;
+        var meta = [e.city, e.level].filter(Boolean).join(' · ');
+        if (e.duration) meta += ' · ' + e.duration;
+        return '<article class="event-card" data-type="' + e.type + '">' +
+          '<span class="event-type">' + typeLabel(e.type, lang) + '</span>' +
+          '<div class="event-body">' +
+            '<h3>' + name + '</h3>' +
+            '<p>' + desc + '</p>' +
+            '<p class="event-meta">' + deadlineText + ' ' + formatDate(e.deadline) + ' · ' + meta + '</p>' +
+          '</div>' +
+          '<div class="event-cta"><a href="#" class="btn btn-primary">' + participateText + '</a></div>' +
+          '</article>';
+      }).join('');
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      renderEvents(window.EduOrbitLang ? window.EduOrbitLang.get() : 'ru');
+      document.getElementById('eventFilters').addEventListener('click', function(ev) {
+        var btn = ev.target.closest('.filter-btn');
+        if (!btn) return;
+        document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        currentFilter = btn.getAttribute('data-filter');
+        renderEvents(window.EduOrbitLang ? window.EduOrbitLang.get() : 'ru');
+      });
+    });
+    document.querySelector('.burger').addEventListener('click', function() {
+      document.querySelector('.nav').classList.toggle('nav-open');
+      this.classList.toggle('burger-open');
+    });
+    document.querySelectorAll('.nav a').forEach(function(a) {
+      a.addEventListener('click', function() {
+        document.querySelector('.nav').classList.remove('nav-open');
+        document.querySelector('.burger').classList.remove('burger-open');
+      });
+    });
+  </script>
+</body>
+</html>

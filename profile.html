@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Профиль — EduOrbit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">◇</span>
+        <span class="logo-text">EduOrbit</span>
+      </a>
+      <nav class="nav">
+        <a href="index.html" data-i18n="navHome">Главная</a>
+        <a href="opportunities.html" data-i18n="navOpportunities">Олимпиады</a>
+        <a href="institutions.html" data-i18n="navInstitutions">Учебные заведения</a>
+        <a href="profile.html?id=1" class="active" data-i18n="navProfile">Профиль</a>
+        <div class="lang-switcher">
+          <button type="button" class="lang-btn" data-lang="ru" aria-label="Русский">RU</button>
+          <span class="lang-sep">|</span>
+          <button type="button" class="lang-btn" data-lang="en" aria-label="English">EN</button>
+        </div>
+      </nav>
+      <button class="burger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div id="profileContent">
+        <p class="section-lead">Загрузка профиля...</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a href="index.html" class="logo">
+          <span class="logo-icon">◇</span>
+          <span class="logo-text">EduOrbit</span>
+        </a>
+        <p class="footer-tagline" data-i18n="footerTagline">Цифровой образовательный паспорт и навигатор</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data/translations.js"></script>
+  <script src="data/students.js"></script>
+  <script src="data/chat-knowledge.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/chat.js"></script>
+  <script>
+    function getParam(name) {
+      var m = new RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+      return m ? decodeURIComponent(m[1]) : null;
+    }
+    function renderProfile(lang) {
+      var id = parseInt(getParam('id'), 10) || 1;
+      var student = typeof EduOrbitStudents !== 'undefined' && EduOrbitStudents.find(function(s) { return s.id === id; });
+      var container = document.getElementById('profileContent');
+      if (!container) return;
+      if (!student) {
+        container.innerHTML = '<p class="section-lead">Профиль не найден.</p>';
+        return;
+      }
+      var tr = (EduOrbitTranslations && EduOrbitTranslations[lang]) ? EduOrbitTranslations[lang] : (EduOrbitTranslations && EduOrbitTranslations.ru) || {};
+      var eduTitle = tr.profileEducation || 'Образование';
+      var scoresTitle = tr.profileScores || 'Баллы';
+      var achTitle = tr.profileAchievements || 'Достижения';
+      var projTitle = tr.profileProjects || 'Проекты';
+      var entLabel = tr.entScore || 'ЕНТ';
+      var ieltsLabel = tr.ieltsScore || 'IELTS';
+      var noIelts = tr.noIelts || '—';
+      var entStr = student.ent ? entLabel + ' ' + student.ent : '—';
+      var ieltsStr = student.ielts ? 'IELTS ' + student.ielts : noIelts;
+      var achievementsHtml = student.achievements.map(function(a) {
+        var typeLabel = a.type === 'olympiad' ? (lang === 'en' ? 'Olympiad' : 'Олимпиада') : a.type === 'hackathon' ? 'Hackathon' : a.type === 'course' ? (lang === 'en' ? 'Course' : 'Курс') : (lang === 'en' ? 'Contest' : 'Конкурс');
+        var placeStr = a.place === 1 ? (lang === 'en' ? '1st place' : '1 место') : a.place === 2 ? (lang === 'en' ? '2nd place' : '2 место') : a.place === 3 ? (lang === 'en' ? '3rd place' : '3 место') : (a.place + (lang === 'en' ? 'th place' : ' место'));
+        return '<div class="achievement-item">' +
+          '<h4>' + a.name + '</h4>' +
+          '<p>' + (a.org || '') + ' · ' + (a.year || '') + '</p>' +
+          '<span class="achievement-badge">' + typeLabel + ' · ' + placeStr + '</span></div>';
+      }).join('');
+      var projectsHtml = student.projects.map(function(p) {
+        return '<div class="project-item">' +
+          '<h4>' + p.name + '</h4>' +
+          '<p>' + (p.role || '') + ' · ' + (p.year || '') + '</p></div>';
+      }).join('');
+      container.innerHTML =
+        '<div class="profile-header">' +
+          '<div class="profile-avatar">' + student.avatar + '</div>' +
+          '<div class="profile-info">' +
+            '<h1>' + student.name + '</h1>' +
+            '<p class="meta">' + student.school + ' · ' + student.city + ' · ' + (lang === 'en' ? 'Grade' : 'Класс') + ' ' + student.grade + '</p>' +
+            '<div class="profile-scores-inline">' +
+              '<div class="profile-score"><span>' + entLabel + '</span>' + (student.ent || '—') + '</div>' +
+              '<div class="profile-score"><span>IELTS</span>' + (student.ielts || noIelts) + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="profile-block">' +
+          '<h2>' + achTitle + '</h2>' +
+          '<div id="profileAchievements">' + achievementsHtml + '</div>' +
+        '</div>' +
+        '<div class="profile-block">' +
+          '<h2>' + projTitle + '</h2>' +
+          '<div id="profileProjects">' + projectsHtml + '</div>' +
+        '</div>';
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      renderProfile(window.EduOrbitLang ? window.EduOrbitLang.get() : 'ru');
+    });
+    document.querySelector('.burger').addEventListener('click', function() {
+      document.querySelector('.nav').classList.toggle('nav-open');
+      this.classList.toggle('burger-open');
+    });
+    document.querySelectorAll('.nav a').forEach(function(a) {
+      a.addEventListener('click', function() {
+        document.querySelector('.nav').classList.remove('nav-open');
+        document.querySelector('.burger').classList.remove('burger-open');
+      });
+    });
+  </script>
+</body>
+</html>

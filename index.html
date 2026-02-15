@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduOrbit — Цифровая образовательная платформа нового поколения</title>
+  <meta name="description" content="Единый цифровой профиль достижений и навигатор. От усилий — к поступлению." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="page-home">
+  <header class="header header-minimal">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">◇</span>
+        <span class="logo-text">EduOrbit</span>
+      </a>
+      <nav class="nav">
+        <a href="opportunities.html" data-i18n="navOpportunities">Олимпиады</a>
+        <a href="institutions.html" data-i18n="navInstitutionsShort">Вузы</a>
+        <a href="profile.html?id=1" data-i18n="navProfile">Профиль</a>
+        <div class="lang-switcher">
+          <button type="button" class="lang-btn" data-lang="ru" aria-label="Русский">RU</button>
+          <span class="lang-sep">|</span>
+          <button type="button" class="lang-btn" data-lang="en" aria-label="English">EN</button>
+        </div>
+      </nav>
+      <button class="burger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero hero-minimal">
+      <div class="hero-bg hero-bg-minimal">
+        <div class="orbit orbit-minimal"></div>
+      </div>
+      <div class="container hero-inner">
+        <p class="hero-tag hero-tag-minimal" data-i18n="heroTag">Цифровая образовательная платформа</p>
+        <h1 class="hero-title hero-title-minimal" data-i18n="heroTitleMinimal">От усилий — к поступлению</h1>
+        <p class="hero-lead hero-lead-minimal" data-i18n="heroLeadMinimal">Один профиль. Достижения. Подходящие вузы и возможности.</p>
+        <div class="hero-cta hero-cta-minimal">
+          <a href="opportunities.html" class="btn btn-primary" data-i18n="ctaStart">Начать</a>
+          <button type="button" class="btn btn-ghost" id="cta-open-chat" data-i18n="ctaChat">Спросить консультанта</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-minimal section-pillars">
+      <div class="container">
+        <div class="pillars">
+          <div class="pillar">
+            <span class="pillar-num">01</span>
+            <p class="pillar-text" data-i18n="pillar1">Профиль достижений</p>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">02</span>
+            <p class="pillar-text" data-i18n="pillar2">Олимпиады и возможности</p>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">03</span>
+            <p class="pillar-text" data-i18n="pillar3">Вузы и навигация</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-minimal section-people">
+      <div class="container">
+        <h2 class="section-title-minimal" data-i18n="sectionStudentsMinimal">Участники</h2>
+        <div class="students-grid students-grid-minimal" id="studentsContainer"></div>
+        <p class="section-more">
+          <a href="profile.html?id=1" class="link-minimal" data-i18n="viewProfileShort">Смотреть профиль</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="section-minimal section-cta">
+      <div class="container">
+        <p class="cta-line" data-i18n="ctaLine">Твой путь уже начат.</p>
+        <a href="opportunities.html" class="btn btn-primary btn-large" data-i18n="ctaOpportunities">Олимпиады и возможности</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer footer-minimal">
+    <div class="container">
+      <div class="footer-inner">
+        <a href="index.html" class="logo">
+          <span class="logo-icon">◇</span>
+          <span class="logo-text">EduOrbit</span>
+        </a>
+        <p class="footer-tagline" data-i18n="footerTagline">Цифровой образовательный паспорт и навигатор</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data/translations.js"></script>
+  <script src="data/students.js"></script>
+  <script src="data/chat-knowledge.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/chat.js"></script>
+  <script>
+    function renderStudentsPreview(lang) {
+      var container = document.getElementById('studentsContainer');
+      if (!container || typeof EduOrbitStudents === 'undefined') return;
+      var viewProfile = (lang === 'en') ? (typeof EduOrbitTranslations !== 'undefined' && EduOrbitTranslations.en ? EduOrbitTranslations.en.viewProfile : 'View profile') : (typeof EduOrbitTranslations !== 'undefined' && EduOrbitTranslations.ru ? EduOrbitTranslations.ru.viewProfile : 'Открыть профиль');
+      container.innerHTML = EduOrbitStudents.slice(0, 3).map(function(s) {
+        var scores = [];
+        if (s.ent) scores.push((lang === 'en' ? 'ENT ' : 'ЕНТ ') + s.ent);
+        if (s.ielts) scores.push('IELTS ' + s.ielts);
+        var scoreStr = scores.length ? scores.join(' · ') : '—';
+        return '<a href="profile.html?id=' + s.id + '" class="student-card-minimal">' +
+          '<span class="student-card-avatar">' + s.avatar + '</span>' +
+          '<span class="student-card-name">' + s.name + '</span>' +
+          '<span class="student-card-scores">' + scoreStr + '</span>' +
+          '</a>';
+      }).join('');
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      renderStudentsPreview(window.EduOrbitLang ? window.EduOrbitLang.get() : 'ru');
+      var ctaChat = document.getElementById('cta-open-chat');
+      if (ctaChat && window.EduOrbitChat) ctaChat.addEventListener('click', function() { window.EduOrbitChat.open(); });
+    });
+    document.querySelector('.burger').addEventListener('click', function() {
+      document.querySelector('.nav').classList.toggle('nav-open');
+      this.classList.toggle('burger-open');
+    });
+    document.querySelectorAll('.nav a').forEach(function(a) {
+      a.addEventListener('click', function() {
+        document.querySelector('.nav').classList.remove('nav-open');
+        document.querySelector('.burger').classList.remove('burger-open');
+      });
+    });
+  </script>
+</body>
+</html>
